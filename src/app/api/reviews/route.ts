@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { supabaseServer as supabase } from '@/lib/supabaseServer';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+
+const CACHE_HEADERS = { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' };
 
 const COLUMNS = 'id, customer_name, city, rating, comment, created_at';
 
@@ -24,7 +26,7 @@ export async function GET() {
     const totalCount = data.length;
     const sum = data.reduce((acc, r) => acc + (Number(r.rating) || 0), 0);
     const averageRating = totalCount ? Math.round((sum / totalCount) * 10) / 10 : 0;
-    return NextResponse.json({ reviews: data, averageRating, totalCount });
+    return NextResponse.json({ reviews: data, averageRating, totalCount }, { headers: CACHE_HEADERS });
   } catch (err) {
     console.error('Excepción en GET /api/reviews:', err);
     return NextResponse.json(empty);

@@ -40,16 +40,56 @@ export default function SocialProofWidget() {
 
   useEffect(() => {
     if (hidden) return;
-    fetch('/api/visits', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((j) => setTotalReal(Number(j?.totalReal) || 0))
-      .catch(() => {});
-    fetch('/api/products')
-      .then((r) => r.json())
-      .then((d) => {
-        if (Array.isArray(d)) setProducts(d.filter((p) => p?.id && p?.title && Number(p.stock) > 0));
-      })
-      .catch(() => {});
+    const TTL = 15 * 60 * 1000;
+    const readCache = (key: string): any => {
+      try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        const { t, v } = JSON.parse(raw);
+        return Date.now() - t < TTL ? v : null;
+      } catch {
+        return null;
+      }
+    };
+    const writeCache = (key: string, v: unknown) => {
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v }));
+      } catch {}
+    };
+    const applyProducts = (d: any) => {
+      if (Array.isArray(d)) setProducts(d.filter((p) => p?.id && p?.title && Number(p.stock) > 0));
+    };
+
+    const cachedVisits = readCache('sp_visits');
+    if (cachedVisits !== null) {
+      setTotalReal(Number(cachedVisits) || 0);
+    } else {
+      fetch('/api/visits', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => {
+          const n = Number(j?.totalReal) || 0;
+          writeCache('sp_visits', n);
+          setTotalReal(n);
+        })
+        .catch(() => {});
+    }
+
+    const cachedProducts = readCache('sp_products');
+    if (cachedProducts !== null) {
+      applyProducts(cachedProducts);
+    } else {
+      fetch('/api/products')
+        .then((r) => r.json())
+        .then((d) => {
+          if (Array.isArray(d)) {
+            // Solo guardar los campos necesarios para el toast.
+            const slim = d.map((p) => ({ id: p?.id, title: p?.title, stock: p?.stock }));
+            writeCache('sp_products', slim);
+          }
+          applyProducts(d);
+        })
+        .catch(() => {});
+    }
   }, [hidden]);
 
   // Usuarios conectados: caminata aleatoria acotada entre 19 y 46.

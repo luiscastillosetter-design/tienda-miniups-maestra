@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
 const SID_KEY = 'todomax_visit_sid';
-const HEARTBEAT_MS = 2 * 60 * 1000;
+const HEARTBEAT_MS = 15 * 60 * 1000;
 
 function newSid() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -38,8 +38,8 @@ export default function VisitTracker() {
         keepalive: true,
       }).catch(() => {});
 
-    // Solo la primera carga de la sesión cuenta como visita; el resto son latidos.
-    send(isNew);
+    // Solo se registra la visita inicial de la sesión; navegar entre páginas no reescribe.
+    if (isNew) send(true);
 
     const timer = setInterval(() => {
       if (document.visibilityState === 'visible') send(false);

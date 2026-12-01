@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { dbService } from '@/services/dbService';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 900;
+
+const CACHE_HEADERS = { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800' };
 
 const COUNTED_STATUSES = new Set(['Pago Aprobado', 'En Preparación', 'Despachado', 'Entregado']);
 
@@ -29,7 +31,7 @@ export async function GET() {
     }
 
     const bestSellerIds = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
-    return NextResponse.json({ bestSellerIds, counts });
+    return NextResponse.json({ bestSellerIds, counts }, { headers: CACHE_HEADERS });
   } catch (error) {
     console.error('Error en GET /api/best-sellers:', error);
     return NextResponse.json({ bestSellerIds: [], counts: {} });
