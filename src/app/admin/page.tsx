@@ -897,7 +897,6 @@ export default function AdminPage() {
         }
         return p;
       });
-      notify('Producto actualizado en la nube');
     } else {
       const newProd: Product = {
         id: `prod-${Date.now()}`,
@@ -923,11 +922,17 @@ export default function AdminPage() {
         paymentMethods: ['Pago Móvil', 'Zelle', 'Binance Pay'],
       };
       updated = [newProd, ...products];
-      notify('Producto agregado a la nube');
     }
 
+    const wasEditing = !!editingProductId;
     const saved = await syncProducts(updated);
-    if (saved) await cleanupOrphans(products, updated);
+    if (!saved) {
+      // No se guardó en Supabase: se conserva el formulario (y las imágenes ya subidas) para reintentar.
+      alert('No se pudo guardar el producto en la nube. Revisa tu conexión/sesión e inténtalo de nuevo; tus datos e imágenes siguen en el formulario.');
+      return;
+    }
+    notify(wasEditing ? 'Producto actualizado en la nube' : 'Producto agregado a la nube');
+    await cleanupOrphans(products, updated);
 
     setEditingProductId(null);
     setColorGalleryFor(null);

@@ -16,8 +16,11 @@ export const PUBLIC_STORE_KEYS = new Set([
   'store_policies',
 ]);
 
+// max-age=0: el navegador siempre revalida (nunca queda pegado en versiones viejas).
+// El CDN (Vercel Edge) NO se invalida con revalidateTag, así que su ventana debe ser corta:
+// un cambio hecho en /admin llega a todas las sedes/países en ≤ ~30 s (antes hasta ~6 min).
 export const PUBLIC_CACHE_HEADERS = {
-  'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+  'Cache-Control': 'public, max-age=0, s-maxage=20, stale-while-revalidate=10',
 };
 export const PRIVATE_CACHE_HEADERS = {
   'Cache-Control': 'private, no-store',

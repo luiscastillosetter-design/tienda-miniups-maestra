@@ -78,7 +78,7 @@ export default function SocialProofWidget() {
     if (cachedProducts !== null) {
       applyProducts(cachedProducts);
     } else {
-      fetch('/api/products')
+      fetch('/api/products', { cache: 'no-store' })
         .then((r) => r.json())
         .then((d) => {
           if (Array.isArray(d)) {

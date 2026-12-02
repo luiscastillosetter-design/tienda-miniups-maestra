@@ -31,7 +31,8 @@ export const productService = {
 
     inFlightProductsPromise = (async () => {
       try {
-        const res = await fetch(`/api/products`);
+        // cache:'no-store' evita la caché HTTP del navegador; el CDN ya tiene una ventana corta.
+        const res = await fetch(`/api/products`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
