@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { productService } from '@/services/productService';
 
 const NAMES = ['María', 'Carlos', 'Andrea', 'José', 'Luisa', 'Pedro', 'Daniela', 'Miguel', 'Carolina', 'Rafael', 'Yuleidy', 'Gabriel', 'Valentina', 'Jesús', 'Génesis', 'Alejandro'];
 const CITIES = ['Caracas', 'Valencia', 'Barquisimeto', 'Maracaibo', 'Guanare', 'Acarigua', 'Barinas', 'Maracay'];
@@ -78,8 +79,10 @@ export default function SocialProofWidget() {
     if (cachedProducts !== null) {
       applyProducts(cachedProducts);
     } else {
-      fetch('/api/products', { cache: 'no-store' })
-        .then((r) => r.json())
+      // productService deduplica la petición en vuelo y reutiliza la caché en memoria,
+      // así el widget no descarga el catálogo completo una segunda vez junto al resto de la página.
+      productService
+        .getProducts()
         .then((d) => {
           if (Array.isArray(d)) {
             // Solo guardar los campos necesarios para el toast.
